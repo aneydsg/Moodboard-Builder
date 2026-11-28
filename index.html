@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f3f0">
+<title>Moodboard Builder</title>
+<style>
+:root{--bg:#f4f3f0;--panel:#fff;--ink:#20201f;--muted:#77756f;--line:#e8e6e1;--accent:#242424}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1240px;margin:0 auto;padding:34px 28px 52px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:26px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.055em;margin:8px 0 7px;font-weight:750}.subtitle{color:var(--muted);font-size:14px;margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}button{font:inherit;cursor:pointer}.action{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 16px;font-size:13px;font-weight:650}.action.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.action:disabled{opacity:.4;cursor:not-allowed}
+.stage-wrap{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px #28231a0a}.stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 3px 15px}.stage-label{font-size:12px;font-weight:700}.count{font-size:12px;color:var(--muted)}
+.board{position:relative;min-height:500px;background:#f0efec;border-radius:12px;overflow:hidden;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));grid-auto-rows:minmax(180px,1fr);gap:10px;align-content:stretch;transition:all .2s}.board.empty{display:flex;align-items:center;justify-content:center;min-height:500px}
+.empty-state{text-align:center;max-width:300px;padding:28px}.empty-icon{width:54px;height:54px;border:1px dashed #c8c5bd;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px;font-size:25px;color:#777}.empty-state h2{font-size:17px;margin:0 0 7px;letter-spacing:-.02em}.empty-state p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.tile{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:8px;background:#ddd;animation:appear .22s ease}.tile img{width:100%;height:100%;display:block;object-fit:cover}.tile .remove{position:absolute;right:8px;top:8px;width:30px;height:30px;border:0;border-radius:50%;background:#171717c9;color:#fff;font-size:18px;line-height:1;opacity:0;transition:opacity .15s}.tile:hover .remove,.tile:focus-within .remove{opacity:1}.tile .index{position:absolute;left:9px;bottom:8px;background:#171717a8;color:#fff;padding:4px 7px;border-radius:5px;font-size:10px}
+@keyframes appear{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}.fab{position:absolute;right:20px;bottom:20px;width:58px;height:58px;border:0;border-radius:50%;background:#20201f;color:white;font-size:30px;line-height:1;box-shadow:0 7px 22px #0003;display:grid;place-items:center;z-index:3;transition:transform .15s,background .15s}.fab:hover{transform:translateY(-2px);background:#444}
+.hint{font-size:11px;color:var(--muted);margin:12px 3px 0}input[type=file]{display:none}.footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px;color:var(--muted);font-size:11px}.save-state{color:#77756f}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);background:#20201f;color:#fff;padding:11px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.export-result{display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#faf9f7}.export-result.visible{display:block}.export-result p{font-size:12px;color:var(--muted);margin:0 0 10px}.export-links{display:flex;gap:8px;flex-wrap:wrap}.export-links a{display:inline-block;text-decoration:none;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:650;background:#20201f;color:#fff}.export-links a.secondary{background:#fff;color:#20201f;border:1px solid var(--line)}
+@media(max-width:650px){.app{padding:23px 14px 35px}.top{display:block}.actions{margin-top:17px}.stage-wrap{padding:10px}.board{min-height:440px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));grid-auto-rows:minmax(130px,1fr);gap:7px;padding:8px}.board.empty{min-height:440px}.fab{width:52px;height:52px;right:14px;bottom:14px}.footer{align-items:flex-start;flex-direction:column}.tile .remove{opacity:1}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top"><div><div class="eyebrow">Visual workspace</div><h1>Moodboard Builder<span style="color:#aaa">.</span></h1><p class="subtitle">Reúna referências. Encontre conexões. Construa uma direção visual.</p></div><div class="actions"><button class="action" id="clearBtn" disabled>Limpar painel</button><button class="action primary" id="exportBtn" disabled>↓ Exportar JPEG</button></div></header>
+<section class="stage-wrap"><div class="stage-head"><span class="stage-label">MEU MOODBOARD</span><span class="count" id="count">0 imagens</span></div>
+<div class="board empty" id="board"><div class="empty-state" id="emptyState"><div class="empty-icon">＋</div><h2>Seu painel começa aqui</h2><p>Adicione imagens para construir seu moodboard. Cada nova referência reorganiza o espaço automaticamente.</p></div><button class="fab" id="addBtn" aria-label="Adicionar imagens" title="Adicionar imagens">+</button></div>
+<p class="hint">Adicione várias imagens de uma só vez ou arraste arquivos para o painel. Seu moodboard é salvo automaticamente neste navegador.</p><input id="fileInput" type="file" accept="image/*" multiple>
+<div class="export-result" id="exportResult"><p>Seu JPEG está pronto. Se o download automático não funcionar dentro do Notion, use uma das opções abaixo.</p><div class="export-links"><a id="downloadLink" download="meu-moodboard.jpg" href="#">↓ Baixar JPEG</a><a class="secondary" id="openLink" target="_blank" rel="noopener" href="#">Abrir imagem</a></div></div>
+</section>
+<div class="footer"><span>MOODBOARD BUILDER · SALVAMENTO LOCAL</span><span class="save-state" id="saveState">Preparando armazenamento…</span></div>
+</main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ const DB_NAME='moodboard-builder-db',DB_VERSION=1,STORE='images';
+ const board=document.getElementById('board'),input=document.getElementById('fileInput'),addBtn=document.getElementById('addBtn');
+ const exportBtn=document.getElementById('exportBtn'),clearBtn=document.getElementById('clearBtn'),count=document.getElementById('count');
+ const emptyState=document.getElementById('emptyState'),toastEl=document.getElementById('toast'),saveState=document.getElementById('saveState');
+ const exportResult=document.getElementById('exportResult'),downloadLink=document.getElementById('downloadLink'),openLink=document.getElementById('openLink');
+ let images=[],db=null,toastTimer=null,exportUrl=null,saveQueue=Promise.resolve();
+ function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3000)}
+ function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Falha ao abrir banco'))})}
+ function transaction(mode,work){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let result;try{result=work(store)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||new Error('Falha ao salvar'));tx.onabort=()=>reject(tx.error||new Error('Operação cancelada'))})}
+ function persistAll(){if(!db)return Promise.resolve();saveState.textContent='Salvando…';saveQueue=saveQueue.then(()=>transaction('readwrite',store=>{store.clear();images.forEach(item=>store.add({name:item.name,blob:item.blob}))})).then(()=>{saveState.textContent='Salvo automaticamente';}).catch(err=>{console.error(err);saveState.textContent='Falha no salvamento';toast('Não foi possível salvar. O armazenamento do navegador pode estar cheio.')});return saveQueue}
+ function render(){board.querySelectorAll('.tile').forEach(el=>el.remove());const n=images.length;board.classList.toggle('empty',n===0);emptyState.hidden=n!==0;count.textContent=`${n} ${n===1?'imagem':'imagens'}`;exportBtn.disabled=clearBtn.disabled=n===0;
+  const cols=n<=1?1:n<=4?2:n<=9?3:n<=16?4:5;board.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;board.style.gridAutoRows=n<=2?'minmax(300px,1fr)':n<=4?'minmax(220px,1fr)':n<=9?'minmax(160px,1fr)':'minmax(115px,1fr)';
+  images.forEach((item,i)=>{const tile=document.createElement('div');tile.className='tile';tile.dataset.index=String(i);const img=document.createElement('img');img.src=item.url;img.alt=item.name;img.draggable=false;const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='×';remove.title='Remover imagem';remove.setAttribute('aria-label','Remover imagem');remove.addEventListener('click',()=>removeImage(i));const index=document.createElement('span');index.className='index';index.textContent=String(i+1).padStart(2,'0');tile.append(img,remove,index);board.insertBefore(tile,addBtn)});
+  exportResult.classList.remove('visible');if(exportUrl){URL.revokeObjectURL(exportUrl);exportUrl=null}
+ }
+ async function addFiles(fileList){const files=[...fileList].filter(f=>f.type.startsWith('image/'));if(!files.length)return;let added=0;for(const file of files){try{const blob=file.slice(0,file.size,file.type);const url=URL.createObjectURL(blob);images.push({name:file.name,blob,url});added++}catch(e){console.error(e)}}if(added){render();await persistAll();toast(`${added} ${added===1?'imagem adicionada':'imagens adicionadas'} ao moodboard`)} }
+ async function removeImage(index){const item=images[index];if(!item)return;URL.revokeObjectURL(item.url);images.splice(index,1);render();await persistAll()}
+ addBtn.addEventListener('click',()=>input.click());input.addEventListener('change',async()=>{await addFiles(input.files);input.value=''});
+ clearBtn.addEventListener('click',async()=>{if(!images.length)return;images.forEach(x=>URL.revokeObjectURL(x.url));images=[];render();await persistAll();toast('Moodboard limpo')});
+ board.addEventListener('dragover',e=>{e.preventDefault();board.style.outline='2px dashed #999'});board.addEventListener('dragleave',()=>board.style.outline='');board.addEventListener('drop',async e=>{e.preventDefault();board.style.outline='';await addFiles(e.dataTransfer.files)});
+ async function restore(){try{db=await openDB();const records=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});images=records.map(r=>({name:r.name,blob:r.blob,url:URL.createObjectURL(r.blob)}));render();saveState.textContent='Salvo automaticamente neste navegador';if(images.length)toast(`Moodboard restaurado: ${images.length} ${images.length===1?'imagem':'imagens'}`)}catch(e){console.error(e);saveState.textContent='Armazenamento indisponível';toast('Não foi possível ativar o salvamento automático neste navegador.')}}
+ function roundedRect(ctx,x,y,w,h,r){const radius=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,radius);else{ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius)}ctx.closePath()}
+ function imageReady(img){return img.complete&&img.naturalWidth>0?Promise.resolve():new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Imagem não carregou'))})}
+ function drawCover(ctx,img,x,y,w,h){const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/scale,sh=h/scale,sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h)}
+ async function exportJPEG(){if(!images.length)return;exportBtn.disabled=true;const old=exportBtn.textContent;exportBtn.textContent='Preparando…';try{
+   const tiles=[...board.querySelectorAll('.tile')],boardRect=board.getBoundingClientRect();await Promise.all(tiles.map(t=>imageReady(t.querySelector('img'))));
+   const cssW=board.clientWidth,cssH=board.scrollHeight;const maxPixels=36000000;let scale=2;if(cssW*cssH*scale*scale>maxPixels)scale=Math.sqrt(maxPixels/(cssW*cssH));
+   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cssW*scale));canvas.height=Math.max(1,Math.round(cssH*scale));const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas indisponível');ctx.fillStyle='#f0efec';ctx.fillRect(0,0,canvas.width,canvas.height);
+   tiles.forEach(tile=>{const rect=tile.getBoundingClientRect(),x=(rect.left-boardRect.left)*scale,y=(rect.top-boardRect.top+board.scrollTop)*scale,w=rect.width*scale,h=rect.height*scale;ctx.save();roundedRect(ctx,x,y,w,h,8*scale);ctx.clip();drawCover(ctx,tile.querySelector('img'),x,y,w,h);ctx.restore()});
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('JPEG não foi gerado')),'image/jpeg',.94));if(exportUrl)URL.revokeObjectURL(exportUrl);exportUrl=URL.createObjectURL(blob);downloadLink.href=exportUrl;openLink.href=exportUrl;exportResult.classList.add('visible');
+   // Tenta download direto; os links visíveis permanecem como alternativa para iframes que bloqueiam downloads.
+   const a=document.createElement('a');a.href=exportUrl;a.download='meu-moodboard.jpg';a.style.display='none';document.body.appendChild(a);a.click();a.remove();toast('JPEG gerado. Se não baixar, use “Baixar JPEG” logo abaixo do painel.');
+  }catch(e){console.error(e);toast('Falha ao gerar JPEG: '+(e.message||'erro desconhecido'))}finally{exportBtn.disabled=images.length===0;exportBtn.textContent=old}}
+ exportBtn.addEventListener('click',exportJPEG);
+ restore();
+})();
+</script>
+</body></html>
